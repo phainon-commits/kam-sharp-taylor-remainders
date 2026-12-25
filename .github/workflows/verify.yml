@@ -1,0 +1,51 @@
+name: Verify finite checks and build English preprint
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Python finite diagnostics & LaTeX build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify script SHA-256 digests and run finite diagnostics
+        run: |
+          python3 - <<'EOF'
+          import hashlib, pathlib
+          expected = {
+              "scripts/check_coefficients.py": "f0702786cc34e2609da2cd9ca70c4f79cb718da69fa5cfe04ce3e2d6e9adbf44",
+              "scripts/check_inverse_step.py": "f8f838d6f213b2f5ad7381998d616febb519203e4677a8dfb95d1fa97ec84f05",
+              "scripts/check_response.py": "fe81018ded4b9425cbc589cee0b2d088aaa026908f054b71dc3629891e178436",
+              "scripts/check_radius.py": "574f1e76d52ae4d5a3fcba362d8cdd4685444fc17cf9a78d4519af62f96e6d36",
+          }
+          for path, digest in expected.items():
+              actual = hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
+              assert actual == digest, f"Hash mismatch for {path}: {actual} != {digest}"
+              print("SHA256 OK:", path, actual)
+          EOF
+          python3 -I -B scripts/check_coefficients.py
+          python3 -I -B scripts/check_inverse_step.py
+          python3 -I -B scripts/check_response.py
+          python3 -I -B scripts/check_radius.py
+
+      - name: Install LaTeX (AMS + geometry + hyperref)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-fonts-recommended
+
+      - name: Build paper/response.tex from source with pdflatex
+        working-directory: paper
+        run: |
+          pdflatex -interaction=nonstopmode -halt-on-error response.tex
+          pdflatex -interaction=nonstopmode -halt-on-error response.tex
+          ls -la response.pdf

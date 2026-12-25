@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you cite this preprint or repository, please use the metadata below."
+title: "Sharp Taylor remainders for invariant circles of the generalized standard map"
+version: "1.0.0"
+date-released: "2026-12-25"
+authors:
+  - name: "phainon-commits"
+repository-code: "https://github.com/phainon-commits/kam-sharp-taylor-remainders"
+keywords:
+  - "invariant circle"
+  - "Lindstedt series"
+  - "small divisors"
+  - "weighted Wiener algebra"
+  - "polynomial approximation"
+  - "KAM theory"
